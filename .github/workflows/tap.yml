@@ -51,16 +51,24 @@ jobs:
       HOMEBREW_NO_ANALYTICS: "1"
       HOMEBREW_NO_AUTOREMOVE: "1"
     steps:
-      - uses: Homebrew/actions/setup-homebrew@8cb84bb24421587dec8b6428eaff69339e71b29c
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          stable: true
+          persist-credentials: false
+      - name: Add the runner's Homebrew to PATH
+        if: runner.os == 'Linux'
+        run: echo /home/linuxbrew/.linuxbrew/bin >> "$GITHUB_PATH"
       - if: needs.prepare.outputs.patch != ''
         env:
           PATCH: ${{ needs.prepare.outputs.patch }}
         run: printf '%s' "$PATCH" | base64 -d | git apply --index
-      - name: Prepare data retention check
+      - name: Stage the candidate without trusting the tap
         id: marker
         run: |
+          export XDG_CONFIG_HOME="$(mktemp -d)"
+          brew --version
+          target="$(brew --repository)/Library/Taps/doublepi123/homebrew-tap"
+          mkdir -p "$(dirname "$target")"
+          ln -s "$GITHUB_WORKSPACE" "$target"
           mkdir -p "$HOME/.cox"
           touch "$HOME/.cox/homebrew-test"
       - name: Check client signature and Gatekeeper
@@ -71,7 +79,11 @@ jobs:
             macos-15-intel) test "$(uname -m)" = x86_64 ;;
             *) exit 1 ;;
           esac
+          export XDG_CONFIG_HOME="$(mktemp -d)"
           brew install --cask doublepi123/tap/cox-desktop
+          if brew command trust >/dev/null 2>&1; then
+            brew trust --json=v1 | jq -e '. == {taps: [], formulae: [], casks: ["doublepi123/tap/cox-desktop"], commands: []}'
+          fi
           codesign --verify --deep --strict /Applications/Cox.app
           spctl --assess --type execute --verbose /Applications/Cox.app
           brew uninstall --cask doublepi123/tap/cox-desktop
@@ -80,7 +92,11 @@ jobs:
       - name: Install and test CLI
         if: ${{ !cancelled() && steps.marker.outcome == 'success' }}
         run: |
-          brew install --formula doublepi123/tap/cox
+          export XDG_CONFIG_HOME="$(mktemp -d)"
+          brew install doublepi123/tap/cox
+          if brew command trust >/dev/null 2>&1; then
+            brew trust --json=v1 | jq -e '. == {taps: [], formulae: ["doublepi123/tap/cox"], casks: [], commands: []}'
+          fi
           brew test doublepi123/tap/cox
           brew uninstall --formula doublepi123/tap/cox
           test -f "$HOME/.cox/homebrew-test"
