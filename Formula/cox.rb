@@ -1,8 +1,8 @@
 class Cox < Formula
   desc "Local web workspace for coding agents"
   homepage "https://doublepi.dev/"
-  url "https://registry.npmjs.org/@doublepi123/cox/-/cox-0.2.130.tgz"
-  sha256 "e45e6a0916831ed8f69db22ba676be3a5fc649ae298b7408d43ab17adc2587fb"
+  url "https://registry.npmjs.org/@doublepi123/cox/-/cox-0.2.132.tgz"
+  sha256 "2173aff78481806383172ecc7d2ce451507451b7bc785a34dc04716969a781e5"
   license "MIT"
 
   on_macos do
