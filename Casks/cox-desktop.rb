@@ -1,12 +1,12 @@
 cask "cox-desktop" do
   arch arm: "arm64", intel: "x64"
 
-  version "0.2.67"
+  version "0.2.68"
   on_arm do
-    sha256 "a16480f54d4c7341be817ab8c7d4c6de7243e00a093bd4418c7039b5674f6603"
+    sha256 "8ba491e9ebdb3e7205dad02b74a88dc8c3ab26c70f8081525aaf403ef2723134"
   end
   on_intel do
-    sha256 "051bf5f59a32774b8d2f3ce8019038f481726d2df2902d0b00a42887b6578bb4"
+    sha256 "935c598b5bb933591a2f5c94a2a21c5659bf035d8fb35ed12e04e58d59981765"
   end
 
   url "https://github.com/doublepi123/cox/releases/download/desktop-v#{version}/cox-desktop-#{version}-client-only-mac-#{arch}.dmg"
